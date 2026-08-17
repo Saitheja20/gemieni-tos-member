@@ -1,0 +1,208 @@
+<style>
+
+.red-tooltip + .tooltip > .tooltip-inner {background-color: #f00;}
+.red-tooltip + .tooltip > .tooltip-arrow { border-bottom-color:#f00; }
+</style>
+<div class="content-wrapper">
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+      <h1>
+        <i class="fa fa-users"></i> Annual Conference  
+        <small>Details</small>
+      </h1>
+    </section>
+    <section class="content">
+        <div class="row" style="margin-top: -41px;">
+<?php 
+if($this->session->flashdata('message_name')) {
+?>
+<div class="success" style="text-align:center">
+<?php
+echo $message = $this->session->flashdata('message_name');
+?>
+</div>
+<?php
+}
+?>
+  
+		   <div class="col-xs-2 text-right" style="float:right">
+                <div class="form-group">
+                   <!-- <a class="btn btn-primary" href="<?php echo base_url(); ?>addNew"><i class="fa fa-plus"></i> Add New</a>-->
+                    <a class="btn btn-primary" href="<?php echo base_url(); ?>download_Conf_info/<?php echo $this->uri->segment(2)?>"><i class="fa fa-plus"></i> Download</a>
+              
+				
+				</div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-xs-12">
+              <div class="box">
+                <div class="box-header">
+                    <h3 class="box-title"><?php echo $category_type;?> -- Members</h3>
+                    <div class="box-tools">
+                        <form action="<?php echo base_url() ?>QuizSubmissions" method="POST" id="searchList">
+                            <div class="input-group">
+                              <input type="text" name="searchText" value="<?php echo @$searchText; ?>" class="form-control input-sm pull-right" style="width: 150px;" placeholder="Search"/>
+                              <div class="input-group-btn">
+                                <button class="btn btn-sm btn-default searchList"><i class="fa fa-search"></i></button>
+                              </div>
+                            </div>
+                        </form>
+                    </div>
+                </div><!-- /.box-header -->
+                <div class="box-body table-responsive no-padding">
+                  <table class="table table-hover">
+                    <tr>
+					<th>S.no</th>
+                      <th>CollegeName</th>
+                      <th>1. Student Details </th>
+                      <th>2. Student Details</th>
+                      <th>3. Student Details</th>
+                    </tr>
+                    <?php
+                    if(!empty($userRecords))
+                    {   
+				          $count=1;
+                        foreach($userRecords as $record)
+                        { 
+                             //$this->load->helper('text');
+                           //  $Des=$record->email;
+                            // $email = character_limiter($Des,5);
+                    ?>
+                    <tr class="tab">
+					<td><?php echo $count ?></td>
+					<td style="width:280px;"><?php echo $record->collegeName ?></td>
+                     
+                      <td><?php echo $record->studentName1;   ?><br><?php echo $record->email1;   ?><br><?php echo $record->mobile1;   ?><br><?php echo $record->year1;   ?></td>
+					   <td><?php echo $record->studentName2;   ?><br><?php echo $record->email2;   ?><br><?php echo $record->mobile2;   ?><br><?php echo $record->year2;   ?></td>
+					   <td><?php echo $record->studentName3;   ?><br><?php echo $record->email3;   ?><br><?php echo $record->mobile3;   ?><br><?php echo $record->year3;   ?></td>
+					  
+					 
+
+			
+                     
+                    
+                    </tr>
+                    <?php
+					$count++;
+                        }
+                    }
+                    ?>
+                  </table>
+                  
+                </div><!-- /.box-body -->
+                <div class="box-footer clearfix">
+                    </div>
+				 <nav class="text-center">
+    <ul class="pagination">
+        <li class="pag_prev">
+            <a href="#" aria-label="Previous">
+                <span aria-hidden="true">&laquo;</span>
+            </a>
+        </li>
+        <li class="pag_next">
+            <a href="#" aria-label="Next">
+                <span aria-hidden="true">&raquo;</span>
+            </a>
+        </li>
+    </ul>
+</nav>
+              </div><!-- /.box -->
+            </div>
+        </div>
+    </section>
+</div>
+<script type="text/javascript" src="<?php echo base_url(); ?>assets/js/common.js" charset="utf-8"></script>
+<script type="text/javascript">
+    jQuery(document).ready(function(){
+        jQuery('ul.pagination li a').click(function (e) {
+            e.preventDefault();            
+            var link = jQuery(this).get(0).href;            
+            var value = link.substring(link.lastIndexOf('/') + 1);
+            jQuery("#searchList").attr("action", baseURL + "userListing/" + value);
+            jQuery("#searchList").submit();
+        });
+    });
+</script>
+
+<script>
+$( document ).ready(function() { 
+    
+
+    pageSize = 20;
+    pagesCount = $(".tab").length;
+    var currentPage = 1;
+    
+    /////////// PREPARE NAV ///////////////
+    var nav = '';
+    var totalPages = Math.ceil(pagesCount / pageSize);
+    for (var s=0; s<totalPages; s++){
+        nav += '<li class="numeros"><a href="#">'+(s+1)+'</a></li>';
+    }
+    $(".pag_prev").after(nav);
+    $(".numeros").first().addClass("active");
+    //////////////////////////////////////
+
+    showPage = function() {
+        $(".tab").hide().each(function(n) {
+            if (n >= pageSize * (currentPage - 1) && n < pageSize * currentPage)
+                $(this).show();
+        });
+    }
+    showPage();
+
+
+    $(".pagination li.numeros").click(function() {
+        $(".pagination li").removeClass("active");
+        $(this).addClass("active");
+        currentPage = parseInt($(this).text());
+        showPage();
+    });
+
+    $(".pagination li.pag_prev").click(function() {
+        if($(this).next().is('.active')) return;
+        $('.numeros.active').removeClass('active').prev().addClass('active');
+        currentPage = currentPage > 1 ? (currentPage-1) : 1;
+        showPage();
+    });
+
+    $(".pagination li.pag_next").click(function() {
+        if($(this).prev().is('.active')) return;
+        $('.numeros.active').removeClass('active').next().addClass('active');
+        currentPage = currentPage < totalPages ? (currentPage+1) : totalPages;
+        showPage();
+    });
+});
+</script>
+<script>
+$('#myModal').on('shown.bs.modal', function () {
+    $('#textareaID').focus();
+})
+</script>
+<script type="text/javascript">
+function validate1()
+{
+     var r=confirm("Are you sure! if deligate attend the exhibition?")
+    if (r==true)
+      return true;
+    else
+      return false;
+}
+
+</script>
+<script type="text/javascript">
+function validate()
+{
+     var r=confirm("Are you sure! if deligate left the exhibition?")
+    if (r==true)
+      return true;
+    else
+      return false;
+}
+
+</script>
+<script>
+$(document).ready(function(){
+    $("a").tooltip();
+});
+</script>
